@@ -23,4 +23,6 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+install(PROGRAMS scripts/lane_node.py DESTINATION lib/perception RENAME lane_node)
+install(PROGRAMS scripts/obstacle_node.py DESTINATION lib/perception RENAME obstacle_node)
 ament_package()

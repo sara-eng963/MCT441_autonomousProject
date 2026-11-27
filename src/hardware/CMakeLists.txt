@@ -23,4 +23,5 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+install(PROGRAMS scripts/driver_node.py DESTINATION lib/hardware RENAME driver_node)
 ament_package()

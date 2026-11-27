@@ -23,4 +23,5 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+install(PROGRAMS scripts/localization_node.py DESTINATION lib/localization RENAME localization_node)
 ament_package()

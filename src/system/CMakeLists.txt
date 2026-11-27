@@ -23,4 +23,5 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+install(PROGRAMS scripts/main_node.py DESTINATION lib/system RENAME main_node)
 ament_package()
