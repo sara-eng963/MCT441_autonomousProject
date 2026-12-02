@@ -1,0 +1,133 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="task2_obstacles">
+
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+            
+    <light name="overhead_light" type="directional">
+      <direction>0 0 -1</direction>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+    </light>
+
+    <model name="track">
+      <static>true</static>
+      <link name="floor">
+        <collision name="floor_collision">
+          <pose>5 0 -0.05 0 0 0</pose>
+          <geometry>
+            <box><size>12 2 0.10</size></box>
+          </geometry>
+        </collision>
+
+        <visual name="floor_visual">
+          <pose>5 0 -0.05 0 0 0</pose>
+          <geometry>
+            <box><size>12 2 0.10</size></box>
+          </geometry>
+          <material>
+            <ambient>0.6 0.6 0.6 1</ambient>
+            <diffuse>0.6 0.6 0.6 1</diffuse>
+          </material>
+        </visual>
+
+        <!-- Add the tape visuals here. -->
+        <visual name="left_tape">
+  <pose>5 0.42 0.0005 0 0 0</pose>
+  <geometry>
+    <plane>
+      <normal>0 0 1</normal>
+      <size>10 0.02</size>
+    </plane>
+  </geometry>
+  <material>
+    <ambient>0.01 0.01 0.01 1</ambient>
+    <diffuse>0.01 0.01 0.01 1</diffuse>
+  </material>
+</visual>
+<visual name="right_tape">
+  <pose>5 -0.42 0.0005 0 0 0</pose>
+  <geometry>
+    <plane>
+      <normal>0 0 1</normal>
+      <size>10 0.02</size>
+    </plane>
+  </geometry>
+  <material>
+    <ambient>0.01 0.01 0.01 1</ambient>
+    <diffuse>0.01 0.01 0.01 1</diffuse>
+  </material>
+</visual>
+<visual name="middle_tape">
+  <pose>5 0 0.0005 0 0 0</pose>
+  <geometry>
+    <plane>
+      <normal>0 0 1</normal>
+      <size>10 0.02</size>
+    </plane>
+  </geometry>
+  <material>
+    <ambient>0.01 0.01 0.01 1</ambient>
+    <diffuse>0.01 0.01 0.01 1</diffuse>
+  </material>
+</visual>
+      </link>
+    </model>
+
+    <!-- Obstacle 1: Right lane -->
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>4 -0.21 0.125 0 0 0</pose>
+
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.25 0.25 0.25</size></box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box><size>0.25 0.25 0.25</size></box>
+          </geometry>
+          <material>
+            <ambient>0.65 0.45 0.25 1</ambient>
+            <diffuse>0.65 0.45 0.25 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Obstacle 2: Left lane -->
+    <model name="obstacle_2">
+      <static>true</static>
+      <pose>8 0.21 0.125 0 0 0</pose>
+
+      <link name="body">
+        <collision name="collision">
+          <geometry>
+            <box><size>0.25 0.25 0.25</size></box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box><size>0.25 0.25 0.25</size></box>
+          </geometry>
+          <material>
+            <ambient>0.65 0.45 0.25 1</ambient>
+            <diffuse>0.65 0.45 0.25 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
+
