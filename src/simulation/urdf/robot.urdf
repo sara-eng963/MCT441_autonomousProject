@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<robot name="course_robot">
+  <!-- Inventor assembly coordinates converted to ROS axes: +X forward, +Y left, +Z up.
+       base_link is the midpoint of the drive axle, 0.030 m above a level floor.
+       The visual STL vertices are in meters and expressed in their link frames. -->
+  <material name="chassis_blue">
+    <color rgba="0.08 0.32 0.62 1"/>
+  </material>
+  <material name="wheel_dark">
+    <color rgba="0.12 0.13 0.15 1"/>
+  </material>
+  <material name="caster_gray">
+    <color rgba="0.58 0.61 0.66 1"/>
+  </material>
+
+  <!-- Mass properties are from the Inventor part materials, in kg and kg m^2. -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.0913335 0 -0.0001840"/>
+      <mass value="0.5093241"/>
+      <inertia ixx="0.0026177895" ixy="0" ixz="0.0000073736"
+               iyy="0.0017330865" iyz="0" izz="0.0043405406"/>
+    </inertial>
+    <visual name="chassis">
+      <geometry>
+        <mesh filename="package://simulation/meshes/chassis.stl"/>
+      </geometry>
+      <material name="chassis_blue"/>
+    </visual>
+    <!-- Use a box for the chassis envelope and omit the small axle details. -->
+    <collision name="chassis_body">
+      <origin xyz="0.090 0 -0.005"/>
+      <geometry>
+        <box size="0.200 0.250 0.020"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="left_wheel_link">
+    <inertial>
+      <origin xyz="0 0.00000871 0"/>
+      <mass value="0.0281762"/>
+      <inertia ixx="0.00000659637" ixy="0" ixz="0"
+               iyy="0.00001272314" iyz="0" izz="0.00000659637"/>
+    </inertial>
+    <visual name="left_wheel">
+      <geometry>
+        <mesh filename="package://simulation/meshes/wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision name="left_tire">
+      <origin rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.010"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_wheel_link">
+    <inertial>
+      <origin xyz="0 -0.00000871 0"/>
+      <mass value="0.0281762"/>
+      <inertia ixx="0.00000659637" ixy="0" ixz="0"
+               iyy="0.00001272314" iyz="0" izz="0.00000659637"/>
+    </inertial>
+    <visual name="right_wheel">
+      <origin rpy="3.14159265359 0 0"/>
+      <geometry>
+        <mesh filename="package://simulation/meshes/wheel.stl"/>
+      </geometry>
+      <material name="wheel_dark"/>
+    </visual>
+    <collision name="right_tire">
+      <origin rpy="1.57079632679 0 0"/>
+      <geometry>
+        <cylinder radius="0.030" length="0.010"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="front_caster_link">
+    <inertial>
+      <mass value="0.0141372"/>
+      <inertia ixx="0.00000127235" ixy="0" ixz="0"
+               iyy="0.00000127235" iyz="0" izz="0.00000127235"/>
+    </inertial>
+    <visual name="front_caster">
+      <geometry>
+        <mesh filename="package://simulation/meshes/caster.stl"/>
+      </geometry>
+      <material name="caster_gray"/>
+    </visual>
+    <collision name="caster_ball">
+      <geometry>
+        <sphere radius="0.015"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 0.135 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 -0.135 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+  <!-- Let the ball roll laterally so the chassis can turn about the drive axle. -->
+  <joint name="front_caster_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="front_caster_link"/>
+    <origin xyz="0.170 0 -0.015"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+
+  <gazebo reference="left_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="right_wheel_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="front_caster_link">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.270</wheel_separation>
+      <wheel_radius>0.030</wheel_radius>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/model/course_robot/joint_state</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+      <joint_name>front_caster_joint</joint_name>
+      <update_rate>50</update_rate>
+    </plugin>
+  </gazebo>
+</robot>
