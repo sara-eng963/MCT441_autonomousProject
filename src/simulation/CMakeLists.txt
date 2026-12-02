@@ -24,7 +24,7 @@ if(BUILD_TESTING)
 endif()
 
 install(
-  DIRECTORY meshes urdf worlds launch
+  DIRECTORY meshes urdf worlds launch rviz
   DESTINATION share/${PROJECT_NAME}
 )
 

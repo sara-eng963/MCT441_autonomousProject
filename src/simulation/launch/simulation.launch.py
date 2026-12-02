@@ -12,7 +12,7 @@ from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
-
+from launch.conditions import IfCondition
 
 def launch_setup(context):
 
@@ -91,17 +91,94 @@ def launch_setup(context):
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
-        arguments=[
+               arguments=[
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
             '/model/course_robot/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
             '/model/course_robot/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
-            '/model/course_robot/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model'
+            '/model/course_robot/joint_state@sensor_msgs/msg/JointState[gz.msgs.Model',
+            '/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU',
+            '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
+            '/simulation/ultrasonic/front/scan@sensor_msgs/msg/Range[gz.msgs.LaserScan',
         ],
+
         remappings=[
             ('/model/course_robot/cmd_vel', '/cmd_vel'),
             ('/model/course_robot/odometry', '/odom'),
-            ('/model/course_robot/joint_state', '/joint_states')
+            ('/model/course_robot/joint_state', '/joint_states'),
+            ('/simulation/ultrasonic/front/scan', '/ultrasonic/front'),
         ],
+        output='screen'
+    )
+        # IMU static transform
+    imu_tf = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=[
+            '--x', '0.09',
+            '--y', '0.0',
+            '--z', '0.02',
+            '--roll', '0.0',
+            '--pitch', '0.0',
+            '--yaw', '0.0',
+            '--frame-id', 'base_link',
+            '--child-frame-id', 'course_robot/base_link/imu_sensor'
+        ],
+        output='screen'
+    )
+    # Camera optical transform
+    camera_tf = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=[
+            '--x', '0.16',
+            '--y', '0.0',
+            '--z', '0.09',
+            '--roll', '-2.0207963',
+            '--pitch', '0.0',
+            '--yaw', '-1.5707963',
+            '--frame-id', 'base_link',
+            '--child-frame-id', 'course_robot/base_link/front_camera'
+        ],
+        output='screen'
+    )
+        # Front ultrasonic sensor transform
+    ultrasonic_tf = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=[
+            '--x', '0.20',
+            '--y', '0.0',
+            '--z', '0.03',
+            '--roll', '0.0',
+            '--pitch', '0.0',
+            '--yaw', '0.0',
+            '--frame-id', 'base_link',
+            '--child-frame-id',
+            'course_robot/base_link/ultrasonic_front'
+        ],
+        output='screen'
+    )
+    camera_viewer = Node(
+        package='rqt_image_view',
+        executable='rqt_image_view',
+        arguments=['/camera/image_raw'],
+        condition=IfCondition(LaunchConfiguration('camera_view')),
+        output='screen'
+    )
+    odom_tf_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        name='odom_tf_bridge',
+        arguments=[
+            '/model/course_robot/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V',
+        ],
+        remappings=[
+            ('/model/course_robot/tf', '/tf'),
+        ],
+        condition=IfCondition(
+            LaunchConfiguration('publish_odom_tf')
+        ),
         output='screen'
     )
 
@@ -110,7 +187,12 @@ def launch_setup(context):
         gazebo,
         robot_state_publisher,
         spawn_robot,
-        bridge
+        bridge,
+        imu_tf,
+        camera_viewer,
+        camera_tf,
+        odom_tf_bridge,
+        ultrasonic_tf
     ]
 
 
@@ -122,6 +204,16 @@ def generate_launch_description():
             default_value='1',
             choices=['1', '2'],
             description='Select simulation task'
+        ),
+        DeclareLaunchArgument(
+            'camera_view',
+            default_value='true',
+            description='Display live camera feed'
+        ),
+        DeclareLaunchArgument(
+            'publish_odom_tf',
+            default_value='true',
+            description='Publish wheel odometry TF'
         ),
         OpaqueFunction(function=launch_setup)
     ])
